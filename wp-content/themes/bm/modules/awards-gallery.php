@@ -14,7 +14,7 @@
 .exp-clients .client-logo {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
   padding: 10px;
   text-align: center;
@@ -25,6 +25,25 @@
   width: auto;
   max-width: 100%;
   display: block;
+}
+.exp-clients .client-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px;
+    text-align: center;
+    height: 100%;
+}
+
+.exp-clients .client-logo img {
+    height: 90px;
+    width: auto;
+    object-fit: contain;
+}
+
+.exp-clients .client-logo p {
+    margin-top: 10px;
+    min-height: 3em; /* reserve space for 2 lines */
 }
 </style>
 <?php

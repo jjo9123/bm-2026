@@ -7,7 +7,7 @@
     </div>
   <?php endif; ?>
 
-  <section class="footer">
+  <section class="footer pb-4 bm-purple">
     <div class="container">
       <div class="row">
         <div class="col-12 col-md-9 footer-socials">
@@ -92,7 +92,7 @@
                 alt="Blake Morgan Logo"
                 width="160"
               >
-              <!--<img src="https://www.blakemorgan.co.uk/wp-content/uploads/Unorganized/bm-pride-logo-1-scaled.png" class="footer-logo" alt="Blake Morgan Footer Logo" width="150">-->
+              <!--<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/theme/img/BM_Pride_Web_WO-01.png" alt="Blake Morgan Pride Logo" class="footer-logo" width="150">-->
             </div>
           </div>
 
@@ -150,17 +150,13 @@
         </div>
       </div>
     </div>
-
-      <div class="container pt-4">
-      <div class="row text-center disclaimer" style="padding-top: 15px;">
+    </section>
+    <section class="b-footer pt-4 pb-4 bm-white">
+      <div class="container">
+      <div class="row disclaimer" style="padding-top: 15px;">
         <div class="col-12 col-lg-3">
           <!-- Start of SRA Digital Badge code -->
-          <div class="footer-sra">
-            <div style="position: relative;padding-bottom: 69.1%;height: auto;overflow: hidden;"><iframe style="border: 0px;margin: 0px;padding: 0px;backgroundcolor: transparent;top: 0px;left: 0px;width: 100%;height: 100%;position: absolute;" 
-            title="SRA Digital Compliance Badge for Blake Morgan"
-            src="https://cdn.yoshki.com/iframe/55845r.html"
-                frameborder="0" scrolling="no"></iframe></div>
-          </div>
+          <div style="max-width:275px;max-height:163px;"><div style="position: relative;padding-bottom: 59.1%;height: auto;overflow: hidden;"><iframe frameborder="0" scrolling="no" allowTransparency="true" src="https://cdn.yoshki.com/iframe/55845r.html" style="border:0px; margin:0px; padding:0px; backgroundColor:transparent; top:0px; left:0px; width:100%; height:100%; position: absolute;"></iframe></div></div>
           <!-- End of SRA Digital Badge code -->
         </div>
         <div class="col-12 col-lg-8">
@@ -168,7 +164,8 @@
         </div>
       </div>
     </div>
-  </section>
+    </section>
+  
 </footer>
 
 
@@ -190,8 +187,8 @@
 
         <div class="modal-form">
           <?php
-            gravity_form_enqueue_scripts('2', true);
-            gravity_form('2', false, false, false, '', true, 1);
+            gravity_form_enqueue_scripts(192, true);
+            gravity_form(192, false, false, false, '', true, 1);
           ?>
         </div>
       </div>

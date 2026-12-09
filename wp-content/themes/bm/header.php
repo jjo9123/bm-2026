@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://use.typekit.net/rbe3fzj.css">
-  <link rel="stylesheet" href="https://use.typekit.net/naz3qki.css">
+  <!--<link rel="stylesheet" href="https://use.typekit.net/rbe3fzj.css">
+  <link rel="stylesheet" href="https://use.typekit.net/naz3qki.css">-->
   <style>
 @import url('https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,700;1,700&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap');
 </style>
@@ -35,8 +35,28 @@
 
   <script type="text/javascript" src="/wp-content/themes/bm/theme/js/jquery.lazy.min.js"></script>
   <script type="text/javascript" src="/wp-content/themes/bm/theme/js/jquery.lazy.plugins.min.js"></script>
-  <script type='text/javascript' src='https://www.blakemorgan.co.uk/wp-content/themes/bm/theme/js/b4st.js'></script>
+  <!--<script type='text/javascript' src='https://www.blakemorgan.co.uk/wp-content/themes/bm/theme/js/b4st.js'></script>-->
 
+  <!-- Google Consent Mode default -->
+  <script data-cookieconsent="ignore">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      functionality_storage: 'granted',
+      security_storage: 'granted',
+      wait_for_update: 500
+    });
+  </script>
+  <!-- End Google Consent Mode default -->
+   
   <!-- Google Tag Manager -->
   <script data-cookieconsent="ignore">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -113,6 +133,7 @@ jQuery(function() {
             alt="Blake Morgan Logo"
             width="120"
           >
+          <!--<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/theme/img/BM_Pride_Web_WO-01.png" alt="Blake Morgan Pride Logo" width="120px">-->
         </a>
 
 

@@ -11,6 +11,13 @@
   $person            = get_field('contact_details');
   $person_intro      = get_field('intro_section');
   $additionalcontent = get_field('additional_content');
+  
+  // Normalise LinkedIn URL
+  $linkedin = $person['linkedin_link'] ?? '';
+
+  if ( $linkedin && ! preg_match( '~^https?://~i', $linkedin ) ) {
+      $linkedin = 'https://' . $linkedin;
+  }
 ?>
 
 <?php if ( $person ) : ?>
@@ -53,7 +60,7 @@
                   <?php endif; ?>
 
                   <?php if ( $person['email_address'] ) : ?>
-                    <a class="staff-email" href="mailto:<?php echo $person['email_address']; ?>?bcc=BD@blakemorgan.co.uk">
+                    <a class="staff-email" href="mailto:<?php echo $person['email_address']; ?>">
                       <p class="email">Email <?php echo $person['first_name']; ?></p>
                     </a>
                   <?php endif; ?>
@@ -66,8 +73,10 @@
                     <a href="<?php echo $person['twitter_link']; ?>"><p class="twitter">Twitter</p></a>
                   <?php endif; ?>
 
-                  <?php if ( $person['linkedin_link'] ) : ?>
-                    <a href="<?php echo $person['linkedin_link']; ?>"><p class="linkedin">LinkedIn</p></a>
+                  <?php if ( $linkedin ) : ?>
+                      <a href="<?php echo esc_url( $linkedin ); ?>" target="_blank" rel="noopener noreferrer">
+                          <p class="linkedin">LinkedIn</p>
+                      </a>
                   <?php endif; ?>
                 </div>
               <?php endif; ?>
@@ -136,7 +145,7 @@
                   <?php endif; ?>
 
                   <?php if ( $person['email_address'] ) : ?>
-                    <a href="mailto:<?php echo $person['email_address']; ?>?bcc=BD@blakemorgan.co.uk">
+                    <a href="mailto:<?php echo $person['email_address']; ?>">
                       <p class="email">Email <?php echo $person['first_name']; ?></p>
                     </a>
                   <?php endif; ?>
@@ -149,8 +158,10 @@
                     <a href="<?php echo $person['twitter_link']; ?>"><p class="twitter">Twitter</p></a>
                   <?php endif; ?>
 
-                  <?php if ( $person['linkedin_link'] ) : ?>
-                    <a href="<?php echo $person['linkedin_link']; ?>"><p class="linkedin">LinkedIn</p></a>
+                  <?php if ( $linkedin ) : ?>
+                      <a href="<?php echo esc_url( $linkedin ); ?>" target="_blank" rel="noopener noreferrer">
+                          <p class="linkedin">LinkedIn</p>
+                      </a>
                   <?php endif; ?>
                 </div>
               <?php endif; ?>
@@ -159,7 +170,7 @@
         </div><!-- /.row -->
 
         <!-- ACCREDITATIONS / MEMBERSHIPS -->
-        <div class="row col-md-10">
+        <div class="row col-md-12">
           <?php if ( $person_intro['add_accreditations'] == 'yes' ) : ?>
             <?php if ( ! empty( $person_intro['accreditations'] ) ) : ?>
               <div class="col-md-5">
@@ -204,7 +215,7 @@
         <section class="video text-center pb-5" style="background-color:#e7e7e7;">
           <div class="container">
             <div class="row">
-              <div class="col-12 col-md-10 mx-auto">
+              <div class="col-12 col-md-12 mx-auto">
                 <?php if ( $additionalcontent['video_title'] ) : ?>
                   <h3><?php echo $additionalcontent['video_title']; ?></h3>
                 <?php endif; ?>
@@ -224,7 +235,7 @@
         <section class="txt pull-out bm-white">
           <div class="container">
             <div class="row">
-              <div class="col-md-10 mx-auto">
+              <div class="col-md-12 mx-auto">
                 <h3>Significant Experience</h3>
                 <ul class="styled">
                   <?php foreach ( $additionalcontent['pull_out_list'] as $item ) : ?>
@@ -246,7 +257,7 @@
           <section class="staff-expertise bm-beige">
             <div class="container">
               <div class="row">
-                <div class="col-md-10 mx-auto">
+                <div class="col-md-12 mx-auto">
                   <h3>Additional Expertise</h3>
                   <?php echo $additionalcontent['additional_text']; ?>
                 </div>
@@ -263,11 +274,10 @@
               <?php if ( ! empty( $additionalcontent['additional_quotes_heading'] ) ) : ?>
                 <div class="col-12">
                   <h2><?php echo htmlspecialchars( $additionalcontent['additional_quotes_heading'] ); ?></h2>
-                  <hr class="heading dpurple">
                 </div>
               <?php endif; ?>
 
-              <div class="col-10 mx-auto">
+              <div class="col-12 mx-auto">
                 <div class="slider highlights-slider">
                   <?php if ( ! empty( $additionalcontent['additional_quotes'] ) && is_array( $additionalcontent['additional_quotes'] ) ) : ?>
                     <?php foreach ( $additionalcontent['additional_quotes'] as $quote ) : ?>

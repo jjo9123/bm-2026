@@ -18,9 +18,9 @@ $slug       = ! empty($categories) ? $categories[0]->slug : '';
         <div>
           <?php if ( $post_type === 'press' ) : ?>
 
-          <span class="latest-card__label blog-header mb-0">
+          <!--<span class="latest-card__label blog-header mb-0">
             News
-          </span>
+          </span>-->
 
         <?php elseif ( ! empty( $categories ) ) : ?>
 
@@ -33,9 +33,9 @@ $slug       = ! empty($categories) ? $categories[0]->slug : '';
             }
           ?>
 
-          <span class="latest-card__label blog-header mb-0">
-            <?php echo esc_html( $name ); ?>
-          </span>
+          <!--<span class="latest-card__label blog-header mb-0">
+            <?php // echo esc_html( $name ); ?>
+          </span>-->
 
         <?php endif; ?>
 
@@ -43,7 +43,7 @@ $slug       = ! empty($categories) ? $categories[0]->slug : '';
 
           <?php if ( $slug !== 'guides' ) : ?>
             <time class="post-date" datetime="<?php echo esc_attr(get_the_date('Y-m-d')); ?>">
-              <?php echo esc_html(get_the_date('jS F Y')); ?>
+              <?php echo esc_html(get_the_date('j F Y')); ?>
             </time>
           <?php endif; ?>
 
@@ -51,7 +51,9 @@ $slug       = ! empty($categories) ? $categories[0]->slug : '';
           <?php $featured_authors = get_field('author');
             if( $featured_authors ): ?>
 
-            <p class="s-txt mb-1 mt-2 bm-purple-txt">Written by</p>
+            <p class="s-txt mb-1 mt-2 bm-purple-txt">
+                <?php echo has_category( 'personal-profiles' ) ? 'In conversation with' : 'Written by'; ?>
+            </p>
 
             <?php 
             $authors_output = [];

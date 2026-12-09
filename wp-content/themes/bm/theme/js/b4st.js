@@ -116,43 +116,37 @@
     });
 
     /* Nav search toggle */
-    var c = $(".nav-search__toggle"),
-        d = $("#navSearchPanel");
+   /* Nav search toggle */
+$(document).off(".navSearch");
 
-    function closeNavSearch() {
-      d.attr("hidden", true);
-      c.attr("aria-expanded", "false");
-    }
+$(document).on("click.navSearch", ".nav-search__toggle", function (e) {
+  e.preventDefault();
+  e.stopImmediatePropagation();
 
-    if (c.length && d.length) {
+  var $toggle = $(this);
+  var $panel = $("#" + $toggle.attr("aria-controls"));
 
-      c.on("click", function (e) {
-        e.preventDefault();
-        if (d.is("[hidden]")) {
-          d.removeAttr("hidden");
-          c.attr("aria-expanded", "true");
-          d.find("input, select, textarea, button").first().focus();
-        } else {
-          closeNavSearch();
-        }
-      });
+  if ($panel.hasClass("is-open")) {
+    $panel.removeClass("is-open").addClass("is-closed");
+    $toggle.attr("aria-expanded", "false");
+  } else {
+    $panel.removeClass("is-closed").addClass("is-open");
+    $toggle.attr("aria-expanded", "true");
+  }
 
-      $(document).on("click", function (e) {
-        if (
-          !d.is("[hidden]") &&
-          !c.is(e.target) &&
-          !c.has(e.target).length &&
-          !d.is(e.target) &&
-          !d.has(e.target).length
-        ) {
-          closeNavSearch();
-        }
-      });
+  return false;
+});
 
-      $(document).on("keydown", function (e) {
-        if (e.key === "Escape") closeNavSearch();
-      });
-    }
+$(document).on("click.navSearch", ".nav-search__panel", function (e) {
+  e.stopPropagation();
+});
+
+$(document).on("click.navSearch", function (e) {
+  if (!$(e.target).closest(".nav-search").length) {
+    $(".nav-search__panel").removeClass("is-open").addClass("is-closed");
+    $(".nav-search__toggle").attr("aria-expanded", "false");
+  }
+});
 
     /* Gravity Forms textarea counter */
     function bindTextareaCounters() {

@@ -393,13 +393,13 @@ add_action( 'wpseo_register_extra_replacements', function() {
 } );
 
 function jobtitle() {
-$value = '';
+    $jobtitle = get_field('contact_details');
 
-$jobtitle = get_field('contact_details');
-$value = $jobtitle['job_title'];
-//$value = 'hello';
+    if (is_array($jobtitle)) {
+        return $jobtitle['job_title'] ?? '';
+    }
 
-return $value;
+    return '';
 }
 
 /* Remove Yoast SEO Prev/Next URL from all pages
@@ -530,19 +530,14 @@ function delete_old_gravity_forms_entries() {
     }
 }*/
 
+
 /**
  * Extend Yoast's Organization schema for Blake Morgan.
  *
- * Replaces the previous standalone LegalService JSON-LD
- * on the homepage.
+ * Keep one parent organisation entity throughout the website.
  */
 function bm_extend_yoast_organization_schema( $data ) {
 
-    if ( ! is_front_page() ) {
-        return $data;
-    }
-
-    // Identify Blake Morgan as both an organisation and legal service.
     $data['@type'] = array(
         'Organization',
         'LegalService',
@@ -551,7 +546,7 @@ function bm_extend_yoast_organization_schema( $data ) {
     $data['name']      = 'Blake Morgan';
     $data['legalName'] = 'Blake Morgan LLP';
 
-    // Remove predecessor names as aliases.
+    // Remove predecessor names as alternate names.
     unset( $data['alternateName'] );
 
     $data['description'] =
@@ -596,7 +591,6 @@ function bm_extend_yoast_organization_schema( $data ) {
         'availableLanguage' => 'English',
     );
 
-    // Geographic service coverage.
     $data['areaServed'] = array(
         '@type' => 'Country',
         'name'  => 'United Kingdom',
@@ -609,33 +603,202 @@ function bm_extend_yoast_organization_schema( $data ) {
         'The Legal 500 Top Tier Firm 2023',
     );
 
-    // Remove incorrect credential modelling.
     unset( $data['hasCredential'] );
 
-    // External identity profiles.
-    $data['sameAs'] = array_values(
-        array_unique(
-            array_merge(
-                isset( $data['sameAs'] ) && is_array( $data['sameAs'] )
-                    ? $data['sameAs']
-                    : array(),
-                array(
-                    'https://en.wikipedia.org/wiki/Blake_Morgan_LLP',
-                    'https://www.wikidata.org/wiki/Q6911608',
-                    'https://www.linkedin.com/company/blake-morgan-llp/',
-                    'https://www.facebook.com/blakemorganllp/',
-                    'https://x.com/BlakeMorganLLP',
-                )
-            )
+    // Preserve Yoast profiles and add verified identity links.
+    $profiles = isset( $data['sameAs'] ) && is_array( $data['sameAs'] )
+        ? $data['sameAs']
+        : array();
+
+    $profiles = array_merge(
+        $profiles,
+        array(
+            'https://en.wikipedia.org/wiki/Blake_Morgan_LLP',
+            'https://www.wikidata.org/wiki/Q6911608',
+            'https://www.facebook.com/blakemorganllp/',
+            'https://x.com/BlakeMorganLLP',
         )
     );
 
+    // Deduplicate profiles, ignoring trailing slashes.
+    $unique_profiles = array();
+
+    foreach ( $profiles as $profile ) {
+        if ( ! is_string( $profile ) || empty( $profile ) ) {
+            continue;
+        }
+
+        $key = untrailingslashit( $profile );
+
+        if ( ! isset( $unique_profiles[ $key ] ) ) {
+            $unique_profiles[ $key ] = $profile;
+        }
+    }
+
+    $data['sameAs'] = array_values( $unique_profiles );
+
+    /**
+     * Link published office locations to the organisation.
+     * Only include offices with complete ACF address details.
+     */
+    if ( function_exists( 'get_field' ) ) {
+
+        $locations = get_posts( array(
+            'post_type'      => 'location',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'no_found_rows'  => true,
+        ) );
+
+        $departments = array();
+
+        foreach ( $locations as $location_id ) {
+
+            $street   = get_field( 'schema_street_address', $location_id );
+            $city     = get_field( 'schema_city', $location_id );
+            $postcode = get_field( 'schema_postcode', $location_id );
+
+            if (
+                ! is_string( $street ) ||
+                ! is_string( $city ) ||
+                ! is_string( $postcode ) ||
+                '' === trim( $street ) ||
+                '' === trim( $city ) ||
+                '' === trim( $postcode )
+            ) {
+                continue;
+            }
+
+            $office_url = get_permalink( $location_id );
+
+            if ( $office_url ) {
+                $departments[] = array(
+                    '@id' => trailingslashit( $office_url ) . '#office',
+                );
+            }
+        }
+
+        if ( ! empty( $departments ) ) {
+            $data['department'] = $departments;
+        }
+    }
+
     return $data;
 }
+
 add_filter(
     'wpseo_schema_organization',
     'bm_extend_yoast_organization_schema'
 );
+
+
+/**
+ * Add LegalService schema to individual location CPT pages.
+ */
+function bm_add_location_schema( $graph, $context ) {
+
+    if (
+        ! is_singular( 'location' ) ||
+        ! function_exists( 'get_field' )
+    ) {
+        return $graph;
+    }
+
+    $post_id = get_queried_object_id();
+
+    if ( ! $post_id ) {
+        return $graph;
+    }
+
+    $url = get_permalink( $post_id );
+
+    if ( ! $url ) {
+        return $graph;
+    }
+
+    // Office-specific ACF fields.
+    $street   = get_field( 'schema_street_address', $post_id );
+    $city     = get_field( 'schema_city', $post_id );
+    $postcode = get_field( 'schema_postcode', $post_id );
+    $phone    = get_field( 'schema_telephone', $post_id );
+
+    // Only generate schema when the address is complete.
+    if (
+        ! is_string( $street ) ||
+        ! is_string( $city ) ||
+        ! is_string( $postcode ) ||
+        '' === trim( $street ) ||
+        '' === trim( $city ) ||
+        '' === trim( $postcode )
+    ) {
+        return $graph;
+    }
+
+    // Avoid duplicating the company name in office titles.
+    $office_name = trim( get_the_title( $post_id ) );
+
+    if ( stripos( $office_name, 'Blake Morgan' ) !== 0 ) {
+        $office_name = 'Blake Morgan ' . $office_name;
+    }
+
+    $office = array(
+        '@type' => 'LegalService',
+
+        '@id' => trailingslashit( $url ) . '#office',
+
+        'name' => $office_name,
+
+        'url' => $url,
+
+        'parentOrganization' => array(
+            '@id' => 'https://www.blakemorgan.co.uk/#organization',
+        ),
+
+        'address' => array(
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => sanitize_text_field( $street ),
+            'addressLocality' => sanitize_text_field( $city ),
+            'postalCode'      => sanitize_text_field( $postcode ),
+            'addressCountry'  => 'GB',
+        ),
+
+        // Reference the existing Yoast organisation logo.
+        'image' => array(
+            '@id' => 'https://www.blakemorgan.co.uk/#/schema/logo/image/',
+        ),
+
+        'mainEntityOfPage' => array(
+            '@id' => $url,
+        ),
+    );
+
+    if ( is_string( $phone ) && '' !== trim( $phone ) ) {
+        $office['telephone'] = sanitize_text_field( $phone );
+    }
+
+    // Prevent duplicate office nodes.
+    foreach ( $graph as $node ) {
+        if (
+            isset( $node['@id'] ) &&
+            $node['@id'] === $office['@id']
+        ) {
+            return $graph;
+        }
+    }
+
+    $graph[] = $office;
+
+    return $graph;
+}
+
+add_filter(
+    'wpseo_schema_graph',
+    'bm_add_location_schema',
+    20,
+    2
+);
+
 
 // Match expertise taxonomy to taxonomy pages
 add_filter('term_link', 'link_expertise_term_to_exact_page', 10, 3);
@@ -852,9 +1015,35 @@ add_action('save_post', function ($post_id, $post, $update) {
 
 // Remove s from category label
 function bm_get_label_from_category($post_id) {
+
+  // Press CPT always shows News
+  if (
+      get_post_type($post_id) === 'press' ||
+      strpos(get_permalink($post_id), '/press/') !== false
+  ) {
+      return 'News';
+  }
+
   $cats = get_the_category($post_id);
 
-  if (empty($cats)) return 'Insights';
+  if (empty($cats)) {
+      return 'Insights';
+  }
+
+  // If this post is in the Events category or any child of Events,
+  // use the dedicated event label function.
+  $events = get_category_by_slug('events');
+
+  if ($events) {
+      foreach ($cats as $cat) {
+          if (
+              $cat->term_id === $events->term_id ||
+              cat_is_ancestor_of($events->term_id, $cat->term_id)
+          ) {
+              return bm_get_event_label($post_id);
+          }
+      }
+  }
 
   $slug = $cats[0]->slug;
 
@@ -867,6 +1056,7 @@ function bm_get_label_from_category($post_id) {
     'press'          => 'Press Release',
     'pastevents'     => 'Past Event',
     'past-events'    => 'Past Event',
+    'personal-profiles' => 'Personal profile',
   ];
 
   return $map[$slug] ?? $cats[0]->name;

@@ -7,9 +7,23 @@
   <div class="container">
     <div class="row">
 
-      <?php if ( get_sub_field('heading') ) : ?>
+      <?php 
+      $heading = get_sub_field('heading');
+      $description = get_sub_field('description');
+      ?>
+
+      <?php if ( $heading || $description ) : ?>
         <div class="col-12 col-lg-12 mx-auto">
-          <h2><?php echo esc_html( get_sub_field('heading') ); ?></h2>
+
+          <?php if ( $heading ) : ?>
+            <h2 class="faq-heading pb-3"><?php echo esc_html( $heading ); ?></h2>
+          <?php endif; ?>
+
+          <?php if ( $description ) : ?>
+            <div class="faq-description">
+              <?php echo wp_kses_post( $description ); ?>
+            </div>
+          <?php endif; ?>
 
         </div>
       <?php endif; ?>

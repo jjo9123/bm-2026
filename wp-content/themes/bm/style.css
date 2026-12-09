@@ -1076,6 +1076,45 @@ section.exp-clients .client-logo p {
   padding-top: 10px;
   padding-bottom: 15px;
 }
+  .exp-clients img, .client-logo-slider .client-logo img {
+  max-width: 200px!important;
+  object-fit: contain!important;
+  max-height: 125px!important;
+}
+.exp-clients .client-logo {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: center;
+  padding: 10px;
+  text-align: center;
+  height: 100%; /* Optional, useful if using fixed height slides */
+}
+
+.exp-clients .client-logo img {
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+.exp-clients .client-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px;
+    text-align: center;
+    height: 100%;
+}
+
+.exp-clients .client-logo img {
+    height: 90px;
+    width: auto;
+    object-fit: contain;
+}
+
+.exp-clients .client-logo p {
+    margin-top: 10px;
+    min-height: 3em; /* reserve space for 2 lines */
+}
 /*section.exp-clients img {
   margin: 10px 20px;
   max-width: 160px;
